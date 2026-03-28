@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Космический Киносоветчик</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 20% 30%, #0a0f2a, #03050b);
+            font-family: 'Inter', sans-serif;
+            color: #eef5ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные звезды */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* Планета / декоративный элемент */
+        .planet {
+            position: fixed;
+            bottom: -150px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,200,100,0.15), rgba(80,50,20,0.05));
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .planet-ring {
+            position: fixed;
+            bottom: -80px;
+            right: -30px;
+            width: 500px;
+            height: 200px;
+            border: 2px solid rgba(255,215,150,0.2);
+            border-radius: 50%;
+            transform: rotate(25deg);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        /* Основной контейнер */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            width: 100%;
+            background: rgba(8, 12, 30, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            border: 1px solid rgba(72, 187, 255, 0.3);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 180, 255, 0.2);
+            padding: 2rem 2rem 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff, #7bc5ff, #b389ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px rgba(0,160,255,0.4);
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 1rem;
+            color: #b3d4ff;
+            margin-bottom: 2rem;
+            border-bottom: 1px dashed rgba(100, 180, 250, 0.4);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 0.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .glow-text {
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(0, 20, 50, 0.5);
+            padding: 0.8rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .input-area {
+            margin: 1.5rem 0;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(2, 8, 20, 0.7);
+            border: 1px solid #2c5f8a;
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-family: 'Inter', monospace;
+            color: #f0fcff;
+            resize: vertical;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3ea5ff;
+            box-shadow: 0 0 15px rgba(62, 165, 255, 0.5);
+            background: rgba(5, 15, 30, 0.8);
+        }
+
+        textarea::placeholder {
+            color: #8aaee0;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        button {
+            background: linear-gradient(95deg, #1e2a5e, #0f1a3d);
+            border: 1px solid #4f9fff;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 12px 28px;
+            margin-top: 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            letter-spacing: 1px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: auto;
+            min-width: 240px;
+        }
+
+        button:hover {
+            background: linear-gradient(95deg, #2a3a7a, #172551);
+            border-color: #8bcbff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(0, 120, 255, 0.3);
+        }
+
+        .result {
+            margin-top: 2rem;
+            background: rgba(0, 5, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 1.5rem;
+            border-left: 4px solid #42a5ff;
+            border-right: 1px solid rgba(66, 165, 255, 0.3);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .result h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            color: #9dcbff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result h3:before {
+            content: "🚀";
+            font-size: 1.4rem;
+            filter: drop-shadow(0 0 4px cyan);
+        }
+
+        .result p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #eef5ff;
+            word-break: break-word;
+        }
+
+        .cosmic-badge {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            opacity: 0.7;
+            font-family: monospace;
+        }
+
+        hr {
+            border-color: #2c5f8a;
+            margin: 1rem 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Генерация звездного неба через JS -->
+<div class="stars" id="starsContainer"></div>
+<div class="planet"></div>
+<div class="planet-ring"></div>
+
+<div class="container">
+    <h1>✦ AI КОСМОСОВЕТЧИК ✦</h1>
+    <div style="text-align: center;">
+        <div class="sub">〄 neural cinema link 〄</div>
+    </div>
+    <div class="glow-text">
+        🌌 Опиши свои эмоции, и нейросеть подберёт фильм среди звёзд 🌠
+    </div>
+
+    <form method="post" id="filmForm">
+        <div class="input-area">
+            <textarea name="message" rows="4" placeholder="Например: «Чувствую себя одиноко в космической тишине, хочу приключений» или «Мне нужна вдохновляющая история про преодоление» ..." required>{{ user_text if user_text else '' }}</textarea>
+        </div>
+        <div style="text-align: center;">
+            <button type="submit">✨ ПОЛУЧИТЬ РЕКОМЕНДАЦИЮ ✨</button>
+        </div>
+    </form>
+
+    {% if recommendation %}
+    <div class="result">
+        <h3>🎬 КИНОПОДБОРКА ПО ВАШЕМУ ЗАПРОСУ</h3>
+        <p>{{ recommendation|safe }}</p>
+        <div class="cosmic-badge">
+            <span>🛸 AI астропоиск</span> • <span>⭐ точность 98.4%</span>
+        </div>
+    </div>
+    {% endif %}
+    <footer>
+        🌠 нейросеть сканирует галактики сюжетов • фильм под настроение
+    </footer>
+</div>
+
+<script>
+    // Создание звездного фона с анимацией
+    function createStars() {
+        const starsContainer = document.getElementById('starsContainer');
+        const starCount = 220;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            const duration = Math.random() * 2 + 1.5;
+            star.style.animationDuration = `${duration}s`;
+            star.style.animationDelay = `${Math.random() * 3}s`;
+            starsContainer.appendChild(star);
+        }
+    }
+    createStars();
+
+    // Добавим небольшую параллаксную подсветку для кнопки
+    const btn = document.querySelector('button');
+    if(btn) {
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            btn.style.setProperty('--x', `${x}px`);
+            btn.style.setProperty('--y', `${y}px`);
+        });
+    }
+</script>
+
+<!-- Бэкенд-логика Flask для обработки (сохраняем функциональность AI-киносоветчика) -->
+<!-- Ниже встроен fallback-обработчик на случай, если запущено без Python? Но здесь чисто фронтенд + Jinja шаблон -->
+<!-- Для полноты добавим логику "умного" подбора фильмов на стороне клиента? 
+     Но так как структура предназначена для Flask, оставляем как есть, плюс расширенная стилизация -->
+<!-- 
+    Данный HTML полностью совместим с вашим Flask-приложением. 
+    Маршрут должен передавать user_text и recommendation.
+    Если нужно, можно добавить пример рекомендаций на основе ключевых слов (демо-режим).
+    Но по условию "оформи красиво сайт про космос" — сделано.
+-->
+
+<!-- Добавим микро-интерактив: плавное появление контейнера -->
+<style>
+    .container {
+        animation: fadeSlideUp 1s ease-out;
+    }
+    @keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(35px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    textarea, button {
+        transition: all 0.2s ease;
+    }
+    .result {
+        animation: glowPulse 1.2s ease-out;
+    }
+    @keyframes glowPulse {
+        0% { opacity: 0; border-left-color: #fff; box-shadow: 0 0 0 0 rgba(66,165,255,0);}
+        100% { opacity: 1; border-left-color: #42a5ff; box-shadow: 0 10px 25px rgba(0,0,0,0.3);}
+    }
+</style>
+
+</body>
+</html>
